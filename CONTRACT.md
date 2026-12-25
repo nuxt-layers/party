@@ -84,7 +84,7 @@ export interface ComposePartyOptions {
 export interface PartyComposition {
   party: PartyOperations                               // §4
   context(event: unknown): Promise<PartyResult<PartyContext>>   // from the authenticated request
-  serviceContext(input: { credential: unknown }): Promise<PartyResult<PartyContext>>   // needs service authentication
+  serviceContext(): Promise<PartyResult<PartyContext>>   // unattended work; needs serviceAuthentication
   projections: PartyProjections                        // §4.13
   contributions: PartyContributions                    // §4.14
   readiness(): Promise<PartyReadiness>
@@ -96,49 +96,81 @@ export interface PartyComposition {
 
 ### 3.1 Ports
 
-A port takes the named provider's published public facet. Party does any projection internally; the host writes no adapter and no Party rule.
-
-| `PartyPorts` member | Provider and operations used | Required | Absent or unavailable |
-|---|---|---|---|
-| `database` `{ pool, migrationPool, runtimeRole }` | PostgreSQL 18 through a `pg`-compatible pool; schema `party` | yes | All operations refuse; never another store |
-| `identity` | Identity 1: `standing`, `group`, `tenant` queries and lifecycle events | yes | Refuse the affected action |
-| `identityGovernance` | Identity 1: `appointment` | no | Group and tenant links unavailable |
-| `authentication` | Authentication 1: `getAuthenticatedPrincipal` | yes | Refuse with `AUTHENTICATION_REQUIRED` |
-| `serviceAuthentication` | Authentication 1 service authentication | no | No remote service callers or unattended work |
-| `authorisation` | Authorisation 5: `registerPermissions`, `authorise`, `authoriseBatch`, permitted-scope query | yes | Fail closed |
-| `clock` | Clock 1: current time with host time assurance, temporal validation | yes | Refuse mutations and current qualification or representation results; labelled historical reads continue |
-| `uuid` | UUID Generator 1 (below) | yes | Refuse new allocation |
-| `configuration` | Configuration 2: setting declaration, effective settings | yes | See §2 |
-| `errors` | Error Normalisation 1 | yes | Generic safe fallback |
-| `cryptography` | Cryptographic 1: digests, authenticated encryption, with host key references | yes | Refuse; never store a restricted value unprotected |
-| `audit` | Audit 1: evidence definition and intake | yes | §8 |
-| `logging` | Logging 1: diagnostic intake | no | Host diagnostic sink; outcomes unchanged |
-| `privacy` | Privacy 1: disclosure constraint, retention coordination | where a constraint applies | A required unknown constraint holds disclosure or disposal |
-| `legal` | Legal Compliance 1: qualified constraint, hold instructions | where a constraint applies | As above |
-| `verification` | Party-declared `FindingPort` (below) | no | No finding-based `verified` qualification |
-| `integrations` | Integrations 1: connection management, provider operation | no | Registry lookup, binding and refresh unavailable |
-| `invitations` | Party-declared `InvitationDeliveryPort` (below), met by Notifications | no | `inviteLink` refuses `DEPENDENCY_UNAVAILABLE`; evidence linking remains |
-| `notices` | Notifications 1: notice intake | no | No notices; review queues remain |
-| `workflow` | Workflow 1: approval outcome, procedure requirement evidence | only where a governed procedure applies | A required or unknown procedure holds the action |
-| `messageQueue` | Message Queue 1: message handoff | no | Events stay in the outbox; consumers use `listChanges` |
-| `scheduler` | Scheduler 1: schedule registration, occurrence dispatch | no | Expiry stays correct on read; an operator calls `runDueWork` |
+The host passes each provider's public operations as they are. Party does any projection internally, so the host writes no adapter and no Party rule. Each provider type below is the named contract's published type.
 
 ```ts
-export interface FindingPort {
-  finding(input: { register: RegisterRef; party: PartyRef; assertionId: Uuid; value: AssertionValue; asOf: Instant }):
-    Promise<{ status: 'supports' | 'contradicts' | 'revoked' | 'indeterminate' | 'unavailable'
-      sourceRef?: ExternalRef; issuer?: string; method?: string; observedAt?: Instant; validUntil?: Instant }>
+export interface PartyPorts {
+  database: { pool: PgPool; migrationPool: PgPool; runtimeRole: string }      // node-postgres compatible pools
+  identity: { standing: typeof getIdentityStandingQuery; directory: typeof getIdentityDirectoryQuery }
+  identityGovernance?: typeof getIdentityGovernanceFacts
+  authentication: typeof getAuthenticatedPrincipal                           // session cookie or service bearer token
+  serviceAuthentication?: { principal(): Promise<AuthenticatedPrincipal | null> }   // identity unattended work runs as
+  authorisation: Pick<AuthorisationService, 'registerPermissions' | 'authorise' | 'authoriseBatch' | 'listAuthorisationVisibleGroups'>
+  clock: ClockPort
+  keys: KeyProvider                                                          // Cryptographic
+  audit: Pick<Audit<unknown>, 'submit' | 'reconcileReceipt'>
+  logging?: Pick<LoggingService, 'submit'>
+  privacy?: PrivacyDecisions                      // Privacy 1 resolveDisclosure and resolveRetention, as published
+  legal?: LegalDecisions                          // Legal Compliance 1 getQualifiedConstraints and listHolds, as published
+  verification?: Pick<VerificationCredentialsV1.Service, 'GetEvaluation' | 'CheckAttestationStatus'>
+  integrations?: Pick<IntegrationsService, 'getOperationCapabilities' | 'submitProviderOperation' | 'reconcileAttempt'>
+  invitations?: InvitationDeliveryPort
+  notices?: Pick<Notifications<unknown>, 'submitNotice'>
+  workflow?: Pick<WorkflowService, 'getOutcome'>
+  messageQueue?: Pick<MqService<unknown>, 'handoff'>
+  scheduler?: SchedulerRuntime
 }
-export interface InvitationDeliveryPort {
+export interface InvitationDeliveryPort {       // Party's own delivery contract; a transactional mail or message provider
   deliver(input: { kind: 'email' | 'telephone'; address: string; secret: string; expiresAt: Instant
-    idempotencyKey: string; correlationId: Uuid }): Promise<{ status: 'accepted' | 'refused' | 'unknown' }>
+    idempotencyKey: string; correlationId: Uuid }): Promise<{ status: 'accepted' | 'refused' | 'unknown' }>   // refused: unsupported kind
 }
 export interface RegistrySource {
-  code: string; labelKey: string; connectionRef: ExternalRef       // an approved Integrations connection
+  code: string; labelKey: string; connection: ExternalRef          // an approved Integrations connection
   authoritativeFields: readonly AuthoritativeField[]              // [] unless approved
 }
 export type AuthoritativeField = 'legal-name' | 'legal-form' | 'registered-status' | 'registered-address' | 'identifiers'
 ```
+
+UUID Generator, Configuration 2 and Error Normalisation are package dependencies that Party imports directly, so they are not ports. A schema, port or provider major version Party does not support fails composition.
+
+| Port | Required | Absent or unavailable |
+|---|---|---|
+| `database` (PostgreSQL 18, schema `party`) | yes | All operations refuse; never another store |
+| `identity` | yes | Refuse the affected action |
+| `authentication` | yes | `AUTHENTICATION_REQUIRED` |
+| `authorisation` | yes | Fail closed |
+| `clock`, with host time assurance | yes | Refuse mutations and current qualification or representation results; labelled historical reads continue |
+| `keys` | yes | Refuse; never store a restricted value unprotected |
+| `audit` | yes | §8 |
+| `identityGovernance` | no | Group and tenant links unavailable |
+| `serviceAuthentication` | no | No unattended work |
+| `logging` | no | Host diagnostic sink; outcomes unchanged |
+| `privacy`, `legal` | where a constraint applies | A required unknown constraint holds disclosure or disposal |
+| `verification` | no | No finding-based `verified` qualification; review remains |
+| `integrations` | no | Registry lookup, binding and refresh unavailable |
+| `invitations` | no | `inviteLink` refuses `DEPENDENCY_UNAVAILABLE`; evidence linking remains |
+| `notices` | no | No notices; review queues remain |
+| `workflow` | where a governed procedure applies | A required or unknown procedure holds the action |
+| `messageQueue` | no | Events stay in the outbox; consumers use `listChanges` |
+| `scheduler` | no | Expiry stays correct on read; an operator calls `runDueWork` |
+
+For the libraries: without UUID Generator new allocation is refused; an unreadable setting follows §2; Error Normalisation failures use its unclassified fallback.
+
+### 3.2 Verification findings
+
+A `verification` evidence record names a Verification evaluation as `source`: `{ owner: 'verification', type: 'evaluation', id, revision }`. Party reads the `QualifiedFinding` with `GetEvaluation` and confirms it with `CheckAttestationStatus` for the finding's own claim, profile and assurance. It supports an assertion only when `subjectBinding` is `{ owner: 'party', type: 'assertion', id: assertionId }` at its current revision, `value` is `true` or equals the normalised assertion value, freshness is `current` and status is `valid`. `invalid`, `revoked` or `superseded` disputes the assertion; any other answer changes nothing. A personal register without a tenant has no finding-based verification.
+
+### 3.3 Registry connector operation
+
+A registry connector declares this operation in Integrations; Party dispatches it with `submitProviderOperation`.
+
+| Item | Value |
+|---|---|
+| Operation | `party.registry.lookup`, version 1, a stateless read |
+| Target | The register, or the party being refreshed |
+| `payload` | `{ query: { name?: string; identifier?: string; jurisdiction?: string } }` or `{ externalKey: string }` |
+| `data` | `{ candidates: { externalKey: string; values: AssertionValue[]; registeredStatus: 'active' \| 'dissolved' \| 'insolvency' \| 'unknown'; observedAt: Instant }[] }`, at most 50; empty means not found |
+| Failure | Any attempt state without valid `data` is `SOURCE_UNAVAILABLE` |
 
 ### UUID Generator dependency binding
 
@@ -227,8 +259,14 @@ export interface PartyRecord {
   party: PartyRef; register: RegisterRef; kind: PartyKind; status: PartyStatus; revision: Revision
   displayName: string; jurisdiction?: string; mergedInto?: PartyRef; closureReason?: string; createdAt: Instant
   assertions: Assertion[]; relationships: Relationship[]
-  withheld: ('restricted-identifiers' | 'residential-addresses')[]   // present but not disclosed to this caller
+  evidence: EvidenceRecord[]
+  links: LinkView[]                       // needs party.links:manage
+  bindings: SourceBinding[]               // needs party.sources:manage
+  withheld: ('restricted-identifiers' | 'residential-addresses' | 'links' | 'bindings')[]   // present but not disclosed to this caller
 }
+export interface EvidenceRecord extends NewEvidence { evidenceId: Uuid; reviewerId?: Uuid; reason?: string }
+export interface SourceBinding { bindingId: Uuid; sourceCode: string; externalKey: string
+  authoritativeFields: AuthoritativeField[]; lastObservedAt?: Instant; lastOutcome?: string }
 export interface PartySummaryRow { party: PartyRef; register: RegisterRef; kind: PartyKind; status: PartyStatus
   displayName: string; lowestQualification: Qualification; updatedAt: Instant; revision: Revision }
 
@@ -330,7 +368,7 @@ export interface PartyReference {
     { resynchronise: false; changes: PartyEvent[]; nextCheckpoint: string } | { resynchronise: true }>
 }
 export type PurposeCode = 'display' | 'transaction' | 'invoicing' | 'delivery' | 'employment' | 'contact' | 'representation' | (string & {})
-export interface PurposeDeclaration { code: string; revision: Revision; narrows: PurposeCode; fields: SnapshotField[]; labelKey: string }
+export interface PurposeDeclaration { code: string; revision: Revision; narrows?: PurposeCode /* absent for a shipped purpose */; fields: SnapshotField[]; labelKey: string }
 export type SnapshotField = 'displayName' | 'kind' | 'status' | 'legalNames' | 'tradingNames' | 'legalForm' | 'registeredStatus'
   | 'identifiers' | 'taxIdentifiers' | 'electronicInvoicingIdentifiers' | 'restrictedIdentifiers'
   | 'registeredAddress' | 'billingAddress' | 'deliveryAddress' | 'addresses' | 'billingContact' | 'deliveryContact' | 'contacts'
@@ -424,7 +462,9 @@ export interface PartyReconciliation {
 }
 export type ReviewKind = 'duplicate' | 'dispute' | 'expiry' | 'source-difference' | 'proposal' | 'link' | 'merge' | 'retention'
 export interface ReviewItem { reviewId: Uuid; register: RegisterRef; kind: ReviewKind; targets: PartyRef[]
-  signals: string[]; state: 'open' | 'resolved' | 'dismissed' | 'obsolete'; assigneeId?: Uuid; revision: Revision }
+  signals: string[]; state: 'open' | 'resolved' | 'dismissed' | 'obsolete'; assigneeId?: Uuid; revision: Revision
+  subject?: { type: 'assertion' | 'proposal' | 'link' | 'merge' | 'binding'; id: Uuid }   // what to act on
+  proposal?: Proposal }                  // present for a proposal item
 export interface MergeCase { mergeId: Uuid; kind: 'merge' | 'split'; survivor: PartyRef; retired: PartyRef
   state: 'proposed' | 'approved' | 'applied' | 'rejected' | 'cancelled' | 'split'; revision: Revision
   impact: { assertionsMoved: number; conflictingAssertionIds: Uuid[]; mandatesDisputed: number
@@ -444,6 +484,7 @@ export interface PartyLinking {
   acceptLink: Operation<Command & ({ invitationSecret: string } | { linkId: Uuid }), Committed<LinkView>>
   decideLink: Operation<Change & { linkId: Uuid; decision: 'confirm' | 'reject'; reason: string }, Committed<LinkView>>
   revokeLink: Operation<Change & { linkId: Uuid; reason: string }, Committed<LinkView>>
+  listMyLinkRequests: Operation<PageQuery, Page<LinkView>>   // links awaiting the caller's acceptance
   listMyRecords: Operation<PageQuery, Page<MyRecord>>
   getMyRecord: Operation<{ party: PartyRef }, MyRecord>
   proposeMyChange: Operation<Change & { party: PartyRef; changes: AssertionChange[] /* 1–20 */; note?: string }, Committed<Proposal>>
@@ -513,7 +554,7 @@ Validation is a dry run. Commit applies only the validated digest within 24 hour
 ```ts
 export interface PartyDisposition {
   exportSubjectData: Operation<{ party: PartyRef }, { party: PartyRef; generatedAt: Instant; records: PartyRecord[]
-    history: HistoryEntry[]; mandates: Mandate[]; links: LinkView[]; evidence: (NewEvidence & { evidenceId: Uuid })[]
+    history: HistoryEntry[]; mandates: Mandate[]; links: LinkView[]; evidence: EvidenceRecord[]
     sourceReferences: { owner: string; key: string }[]; coverage: 'complete' | 'partial' }>
   applyDisposition: Operation<Command & { party: PartyRef; action: 'restrict' | 'release' | 'erase' | 'hold' | 'release-hold'
     fields?: SnapshotField[]; authority: ExternalRef; reason: string }, Committed<Disposition>>
@@ -537,6 +578,8 @@ export interface PartyOperationsAdmin {
   cancelJob: Operation<Command & { jobId: Uuid }, Committed<Job>>
   runDueWork: Operation<Command & { kind?: DueWorkKind; register?: RegisterRef }, Committed<{ jobIds: Uuid[] }>>   // server only
   getReadiness: Operation<Record<string, never>, PartyReadiness>
+  getCatalogue: Operation<Record<string, never>, { schemes: Omit<IdentifierScheme, 'normalise' | 'isValid'>[]
+    purposes: PurposeDeclaration[]; sources: Omit<RegistrySource, 'connection'>[] }>   // any Party permission
 }
 export type ReportMeasure = 'parties' | 'assertions-stale' | 'assertions-disputed' | 'reviews-open' | 'review-age' | 'merges' | 'mandates-expiring' | 'import-results'
 export type DueWorkKind = 'expiry-sweep' | 'registry-refresh' | 'retention-review' | 'import-commit' | 'outbox-relay'
@@ -593,6 +636,8 @@ Base path `/api/party/v1`, served by the Nuxt layer for authenticated sessions a
 | `getOperation` | GET /operations/:id |
 | `listJobs`, `retryJob`, `cancelJob` | GET /jobs; POST /jobs/:id/retry; POST /jobs/:id/cancel |
 | `getReadiness` | GET /health |
+| `listMyLinkRequests` | GET /me/link-requests |
+| `getCatalogue` | GET /catalogue |
 
 | Wire rule | Behaviour |
 |---|---|
@@ -666,7 +711,14 @@ export interface PartyProjections {
 export interface Binding { context: () => Promise<PartyResult<PartyContext>> }
 ```
 
-The last four have the consumer contract's published types. A party `Ref` is `{ owner: 'party', type: 'party', id: partyId }`; a principal is `{ owner: 'identity', type: 'principal', id }`.
+```ts
+export type PaymentGatewayPartyPort = PartyPort               // Payment Gateway contract
+export type AccountingPartyReferencePort = PartyReferencePort // Accounting contract
+export type LogisticsPartyObligation = Pick<NonNullable<LogisticsPorts['obligations']>, 'party'>
+export type PrivacySourceOwner = SourceOwnerPort             // Privacy contract
+```
+
+`ReportSource` and `SearchSourceProvider` in §4.14 are Reporting's and Search's published types. A party `Ref` is `{ owner: 'party', type: 'party', id: partyId }`; a principal is `{ owner: 'identity', type: 'principal', id }`.
 
 | Projection | Mapping |
 |---|---|
@@ -747,13 +799,13 @@ Native search and reports need neither Search nor Reporting. Help topics are `pa
 | `party.snapshots:view` | `resolveParties`, `getSnapshot`, `listChanges`, `queryDiscoverySource` | medium; yes |
 | `party.representations:view` | `listMandates`, `checkRepresentation` | medium; yes |
 | `party.representations:manage` | `recordMandate`, `endMandate` | high; yes |
-| `party.assertions:qualify` | `qualifyAssertion`, `resolveDispute`; non-duplicate review items | high; yes |
-| `party.duplicates:review` | Duplicate review items | medium; yes |
+| `party.assertions:qualify` | `qualifyAssertion`, `resolveDispute`; `assignReviewItem`, `dismissReviewItem` for non-duplicate items | high; yes |
+| `party.duplicates:review` | `assignReviewItem`, `dismissReviewItem` for duplicate items | medium; yes |
 | `party.merges:propose` | `proposeMerge`, `cancelMerge`, `proposeSplit` | medium; yes |
 | `party.merges:approve` | `decideMerge` | high; yes |
 | `party.links:manage` | `inviteLink`, `proposeLink`, `decideLink`, `revokeLink` | high; yes |
 | `party.sources:manage` | `applyObservation`, `bindSource`, `unbindSource` | high; yes |
-| `party.exchange:import` | Import operations | high; yes |
+| `party.exchange:import` | `validateImport`, `commitImport`, `getImport`, `cancelImport` | high; yes |
 | `party.exchange:export` | `exportParties` | high; yes |
 | `party.rights:manage` | `exportSubjectData`, `applyDisposition`, `getDisposition`; a trusted privacy or legal source may also call these | high; yes |
 | `party.reports:view` | `getReportSource` | medium; yes |
@@ -762,7 +814,7 @@ Native search and reports need neither Search nor Reporting. Help topics are `pa
 | `party.self:view` | `listMyRecords`, `getMyRecord` | low; self only |
 | `party.self:change` | `proposeMyChange`, `withdrawMyChange`, own `disputeAssertion` and `revokeLink` | medium; self only |
 
-`acceptLink` needs the authenticated invited subject or a current owner of the group or tenant, and no permission. `getOperation` is open to the original caller. Editing a restricted value needs `records:change` and `restricted-details:view`; export includes restricted fields only with `exchange:export` and `restricted-details:view`. A register-owner delegation or grant is made through Authorisation; Party has no other sharing mechanism.
+`acceptLink` and `listMyLinkRequests` need the authenticated invited subject or a current owner of the group or tenant, and no permission. `getCatalogue` needs any Party permission. `getOperation` is open to the original caller. Editing a restricted value needs `records:change` and `restricted-details:view`; export includes restricted fields only with `exchange:export` and `restricted-details:view`. A register-owner delegation or grant is made through Authorisation; Party has no other sharing mechanism.
 
 High-risk actions require AAL2. Export, merge approval, subject export, erasure, link confirmation and mandate changes also require authentication within 900 seconds. Authority is checked at each request, job effect and page, so revocation takes effect on the next one. A service acting for a person gets no more than both may access. There is no cross-tenant operation and no platform-wide directory.
 
@@ -832,7 +884,7 @@ export function createPartyFake(options?: {
 }): PartyFake
 export interface PartyFake extends PartyComposition {
   contextFor(caller: { principalId: Uuid; tenantId: Uuid | null; assurance: 'aal1' | 'aal2'; authenticatedAt: Instant }): PartyContext
-  fail(port: keyof PartyPorts, on: boolean): void
+  fail(dependency: keyof PartyPorts | 'uuid' | 'configuration' | 'errors', on: boolean): void
   events(): PartyEvent[]
 }
 ```
@@ -851,19 +903,11 @@ An implementation conforms when evidence shows:
 | Presentation | Each journey by keyboard and assistive technology, including failure states and right-to-left content |
 | Substitutes | The fake and the implementation pass the same contract scenarios. Fake evidence never accepts a real provider |
 
-## 11. Outstanding reconciliation
+## 11. Consumers and dependency status
 
-These do not block independent implementation of Party. Each is held or refused, never assumed.
+Consumers without a projection in §4.13 call the typed operations and keep their own shapes. To evidence representation they call `checkRepresentation` with an action code in their own namespace (Billing uses `billing.act`) and keep the returned mandate reference and revisions. Party assigns no billing, trading or employment role.
 
-| With | Gap | Until reconciled |
-|---|---|---|
-| Notifications | No public way to address the contact point of a person without an account | `invitations` unbound unless a provider meets `InvitationDeliveryPort` |
-| Verification | No published finding facet for Party | `FindingPort` is Party's proposed boundary; review remains |
-| Integrations | Registry adapter request and candidate shapes not agreed | `RegistrySource` names the connection; lookup stays unavailable without a matching adapter |
-| Billing | `representation-evidence` input names no action code | No Billing projection; representation stays unresolved |
-| Billing, Invoice, Asset, Checkout, Employment, Recruitment, Payroll, Order, Marketplace, Subscription and others | Their party shapes are unpublished or need their own representation evidence reference | They call the typed operations, or agree a projection |
-| Accounting, Logistics, Billing, Payment Gateway, Subscription | Their documents still describe Party as unpublished, proposed or limited | Each owner adopts this contract; existing shapes are unchanged here |
-| Identity, Authentication, Cryptographic, Privacy, Legal Compliance, UI, Theme Manager | Target contracts, not implementations | Develop against substitutes; no operational claim |
+The consumed contracts are targets, not implementations: develop against substitutes and claim no operational compatibility until each provider is accepted. Consumers whose documents still describe Party as unpublished adopt this contract when they next revise; no existing shape changes.
 
 ## 12. You will hit this
 

@@ -38,6 +38,16 @@
       "optional": true,
       "failureBehavior": "Refuse state-changing requests from another origin.",
       "absenceBehavior": "Headless server operations work; no HTTP routes or screens are served."
+    },
+    {
+      "id": "mail-delivery",
+      "kind": "mail-delivery",
+      "port": "invitations",
+      "contract": "CONTRACT.md",
+      "compatibility": "Transactional delivery of single-use link invitations to an email address, or to a telephone number where the provider supports it",
+      "optional": true,
+      "failureBehavior": "Report the invitation as not delivered; never log the address or secret.",
+      "absenceBehavior": "No invitations; evidence-based linking remains."
     }
   ]
 }

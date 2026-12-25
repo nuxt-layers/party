@@ -16,4 +16,4 @@ No version has been implemented or released.
 ### Outstanding
 
 - Implementation, verification and release.
-- The reconciliation items in the contract.
+- Acceptance of the consumed providers.

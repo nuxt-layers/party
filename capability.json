@@ -184,13 +184,12 @@
     },
     {
       "capability": "Verification",
-      "contractVersion": null,
-      "contractStatus": "unpublished",
+      "contractVersion": "^1",
       "optional": true,
       "interfaces": [
         "qualified-finding"
       ],
-      "purpose": "Verified qualification. No finding-based verification; review remains."
+      "purpose": "Evaluation and status of a qualified finding (compatibility 1 facet). No finding-based verification; review remains."
     },
     {
       "capability": "IntegrationsService",
@@ -209,7 +208,7 @@
       "interfaces": [
         "notice-intake"
       ],
-      "purpose": "Link invitations and notices. No invitations or notices; evidence linking and review queues remain."
+      "purpose": "Notices. No notices; review queues remain."
     },
     {
       "capability": "Workflow",
@@ -271,7 +270,7 @@
     {
       "port": "serviceAuthentication",
       "optional": true,
-      "purpose": "Service callers and unattended work"
+      "purpose": "Unattended work identity"
     },
     {
       "port": "authorisation",
@@ -284,24 +283,9 @@
       "purpose": "Qualified time"
     },
     {
-      "port": "uuid",
+      "port": "keys",
       "optional": false,
-      "purpose": "Owned identifiers"
-    },
-    {
-      "port": "configuration",
-      "optional": false,
-      "purpose": "Settings"
-    },
-    {
-      "port": "errors",
-      "optional": false,
-      "purpose": "Safe error projection"
-    },
-    {
-      "port": "cryptography",
-      "optional": false,
-      "purpose": "Digests and restricted values"
+      "purpose": "Key provider for digests and restricted values"
     },
     {
       "port": "audit",
@@ -361,6 +345,6 @@
   ],
   "integration": {
     "composition": "composeParty",
-    "status": "Target contract; not implemented. Outstanding reconciliation is listed in CONTRACT.md."
+    "status": "Target contract; not implemented."
   }
 }
