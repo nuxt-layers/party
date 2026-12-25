@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "artefact": "party",
+  "requirements": [
+    {
+      "id": "application-postgresql",
+      "kind": "database",
+      "port": "database",
+      "contract": "CONTRACT.md",
+      "compatibility": "pg-compatible pool to PostgreSQL 18; owner-scoped schema `party`; separate migration and runtime roles without superuser or BYPASSRLS; durable logged tables; point-in-time recovery (recovery point 15 minutes, recovery time 4 hours)",
+      "optional": false,
+      "failureBehavior": "Refuse affected operations; never fall back to memory, files or another store."
+    },
+    {
+      "id": "utc-assurance",
+      "kind": "utc-synchronisation",
+      "port": "clock",
+      "contract": "CONTRACT.md",
+      "compatibility": "Qualified UTC time and host assurance evidence through Clock 1",
+      "optional": false,
+      "failureBehavior": "Refuse mutations and current qualification or representation results; labelled historical reads may continue."
+    },
+    {
+      "id": "key-custody",
+      "kind": "key-custody",
+      "port": "cryptography",
+      "contract": "CONTRACT.md",
+      "compatibility": "Host-managed keys with rotation for digests and field encryption through Cryptographic 1",
+      "optional": false,
+      "failureBehavior": "Refuse affected operations; never store a restricted value unprotected."
+    },
+    {
+      "id": "https-ingress",
+      "kind": "https-ingress",
+      "port": "@nuxt-layers/party/nuxt",
+      "contract": "CONTRACT.md",
+      "compatibility": "HTTPS origin for the HTTP routes and screens; plain HTTP only for isolated local development",
+      "optional": true,
+      "failureBehavior": "Refuse state-changing requests from another origin.",
+      "absenceBehavior": "Headless server operations work; no HTTP routes or screens are served."
+    }
+  ]
+}
