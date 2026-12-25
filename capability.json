@@ -1,0 +1,350 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/party",
+  "version": "0.1.0-target",
+  "classification": "domain",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Party",
+      "contractVersion": "1",
+      "interfaces": [
+        "party-registry",
+        "party-reference",
+        "representation-evidence",
+        "party-reconciliation",
+        "party-linking",
+        "party-exchange",
+        "party-disposition",
+        "party-operations",
+        "party-http",
+        "party-events",
+        "party-report-source",
+        "party-discovery",
+        "party-settings",
+        "party-errors",
+        "party-presentation",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "Identity",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "standing-query",
+        "directory-query"
+      ],
+      "purpose": "Principal, group and tenant facts; Group and tenant facts and register names."
+    },
+    {
+      "capability": "Authentication",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "authentication-assertion"
+      ],
+      "purpose": "Trusted caller and assurance."
+    },
+    {
+      "capability": "Authorisation",
+      "contractVersion": "^5",
+      "optional": false,
+      "interfaces": [
+        "access-decision",
+        "access-scope-query"
+      ],
+      "purpose": "Resource authority; Permitted registers and records."
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "current-time",
+        "temporal-validation"
+      ],
+      "purpose": "Qualified current time; Effective periods and civil dates."
+    },
+    {
+      "capability": "UUIDGenerator",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "generate-uuid",
+        "validate-uuid"
+      ],
+      "purpose": "Owned identifiers; Identifier validation."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "setting-declaration",
+        "effective-settings"
+      ],
+      "purpose": "Owned settings; Effective settings."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Safe error projection."
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "content-digests",
+        "authenticated-encryption"
+      ],
+      "purpose": "Snapshot, import and lookup commitments; Restricted values."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Independent accountability."
+    },
+    {
+      "capability": "Identity",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "governance-facts"
+      ],
+      "purpose": "Group and tenant account links. Group and tenant links unavailable."
+    },
+    {
+      "capability": "Authentication",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "service-authentication"
+      ],
+      "purpose": "Remote consumers and unattended work. No remote service calls or unattended work."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Optional presentation. Headless use; no Party screens or components."
+    },
+    {
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Optional presentation. Headless use; no Party screens or components."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Diagnostics. Host diagnostic sink; outcomes unchanged."
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "disclosure-constraint",
+        "retention-coordination"
+      ],
+      "purpose": "Applicable protected disclosure; Applicable rights and retention. Hold disclosure where a required constraint is unknown. Hold disposal where required instructions are unknown."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "qualified-constraint",
+        "hold-instruction"
+      ],
+      "purpose": "Applicable legal qualification; Applicable preservation. Hold affected action where a mandatory rule is unknown. Hold disposal where a required instruction is unknown."
+    },
+    {
+      "capability": "Verification",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "qualified-finding"
+      ],
+      "purpose": "Evaluation and status of a qualified finding (compatibility 1 facet). No finding-based verification; review remains."
+    },
+    {
+      "capability": "IntegrationsService",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "connection-management",
+        "provider-operation"
+      ],
+      "purpose": "Registry lookup and refresh. Registry features unavailable."
+    },
+    {
+      "capability": "Notifications",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "notice-intake"
+      ],
+      "purpose": "Notices. No notices; review queues remain."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "approval-outcome",
+        "procedure-requirement-evidence"
+      ],
+      "purpose": "Governed procedure. Confirmed absence of a requirement permits direct action; otherwise hold. A required procedure cannot be bypassed."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Event relay. Outbox retained; consumers use the change feed."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "schedule-registration",
+        "occurrence-dispatch"
+      ],
+      "purpose": "Due work. Expiry remains correct on read; operator runs due work. Operator runs due work."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./nuxt",
+    "./testing",
+    "./help/manifest.json"
+  ],
+  "ports": [
+    {
+      "port": "database",
+      "optional": false,
+      "purpose": "PostgreSQL 18 pools for schema party"
+    },
+    {
+      "port": "identity",
+      "optional": false,
+      "purpose": "Standing, group and tenant facts"
+    },
+    {
+      "port": "identityGovernance",
+      "optional": true,
+      "purpose": "Group and tenant account links"
+    },
+    {
+      "port": "authentication",
+      "optional": false,
+      "purpose": "Caller and assurance"
+    },
+    {
+      "port": "serviceAuthentication",
+      "optional": true,
+      "purpose": "Unattended work identity"
+    },
+    {
+      "port": "authorisation",
+      "optional": false,
+      "purpose": "Decisions and permitted scope"
+    },
+    {
+      "port": "clock",
+      "optional": false,
+      "purpose": "Qualified time"
+    },
+    {
+      "port": "keys",
+      "optional": false,
+      "purpose": "Key provider for digests and restricted values"
+    },
+    {
+      "port": "audit",
+      "optional": false,
+      "purpose": "Evidence intake"
+    },
+    {
+      "port": "logging",
+      "optional": true,
+      "purpose": "Diagnostics"
+    },
+    {
+      "port": "privacy",
+      "optional": true,
+      "purpose": "Disclosure and retention constraints; required where one applies"
+    },
+    {
+      "port": "legal",
+      "optional": true,
+      "purpose": "Constraints and holds; required where one applies"
+    },
+    {
+      "port": "verification",
+      "optional": true,
+      "purpose": "Finding-based qualification"
+    },
+    {
+      "port": "integrations",
+      "optional": true,
+      "purpose": "Registry lookup"
+    },
+    {
+      "port": "invitations",
+      "optional": true,
+      "purpose": "Link invitation delivery"
+    },
+    {
+      "port": "notices",
+      "optional": true,
+      "purpose": "Notices"
+    },
+    {
+      "port": "workflow",
+      "optional": true,
+      "purpose": "Governed procedures; required where one applies"
+    },
+    {
+      "port": "messageQueue",
+      "optional": true,
+      "purpose": "Event handoff"
+    },
+    {
+      "port": "scheduler",
+      "optional": true,
+      "purpose": "Due work"
+    }
+  ],
+  "integration": {
+    "composition": "composeParty",
+    "status": "Target contract; not implemented."
+  }
+}
