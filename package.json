@@ -1,0 +1,8 @@
+{
+  "name": "@nuxt-layers/party",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nuxt layer / capability module for party",
+  "license": "UNLICENSED"
+}
