@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 1,
+  "profile": "conceptual",
+  "id": "party",
+  "name": "Party",
+  "description": "Owns group-scoped registers of real-world people and organisations, including those without accounts: qualified assertions, representation mandates, account links, duplicate and merge history and rights lifecycle.",
+  "kind": "capability",
+  "subtype": "service",
+  "classification": "domain",
+  "ownership": "domain",
+  "designRecord": "docs/capabilities/party/capability-record.md",
+  "provides": [
+    {
+      "id": "party-registry",
+      "type": "service",
+      "description": "Registers, party records, qualified assertions, evidence, status and relationships."
+    },
+    {
+      "id": "party-reference",
+      "type": "service",
+      "description": "Stable party references, resolution, purpose-limited snapshots and the change feed."
+    },
+    {
+      "id": "representation-evidence",
+      "type": "service",
+      "description": "Representation mandates and qualified authority checks; never an access grant."
+    },
+    {
+      "id": "party-reconciliation",
+      "type": "service",
+      "description": "Duplicate review, merge, split and alias resolution."
+    },
+    {
+      "id": "party-linking",
+      "type": "service",
+      "description": "Confirmed account links, self-service view and correction proposals."
+    },
+    {
+      "id": "party-exchange",
+      "type": "service",
+      "description": "Import, export, registry lookup, bindings and refresh."
+    },
+    {
+      "id": "party-disposition",
+      "type": "service",
+      "description": "Subject export, restriction, hold and erasure outcomes."
+    },
+    {
+      "id": "party-operations",
+      "type": "service",
+      "description": "Receipts, durable jobs, due work and readiness."
+    },
+    {
+      "id": "party-http",
+      "type": "http-api",
+      "description": "Authorised transport mappings of typed operations."
+    },
+    {
+      "id": "party-events",
+      "type": "event",
+      "description": "Versioned minimal committed party facts."
+    },
+    {
+      "id": "party-report-source",
+      "type": "data",
+      "description": "Scoped aggregate measures."
+    },
+    {
+      "id": "party-discovery",
+      "type": "data",
+      "description": "Display projection and withdrawals for approved discovery indexes."
+    },
+    {
+      "id": "party-settings",
+      "type": "configuration",
+      "description": "Owned setting definitions."
+    },
+    {
+      "id": "party-errors",
+      "type": "errors",
+      "description": "Stable source error catalogue."
+    },
+    {
+      "id": "party-presentation",
+      "type": "presentation",
+      "description": "Optional register, review, self-service and operations screens and embeddable party components."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Versioned contextual guidance."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Versioned interface messages."
+    }
+  ],
+  "requires": [
+    {
+      "id": "identity",
+      "interface": "standing-query",
+      "optional": false,
+      "scope": "Principal, group and tenant facts",
+      "rationale": "Principal, group and tenant facts"
+    },
+    {
+      "id": "authentication",
+      "interface": "authentication-assertion",
+      "optional": false,
+      "scope": "Trusted caller and assurance",
+      "rationale": "Trusted caller and assurance"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-decision",
+      "optional": false,
+      "scope": "Resource authority",
+      "rationale": "Resource authority"
+    },
+    {
+      "id": "authorisation",
+      "interface": "access-scope-query",
+      "optional": false,
+      "scope": "Permitted registers and records",
+      "rationale": "Permitted registers and records"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Qualified current time",
+      "rationale": "Qualified current time"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-validation",
+      "optional": false,
+      "scope": "Effective periods and civil dates",
+      "rationale": "Effective periods and civil dates"
+    },
+    {
+      "id": "random-signature",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identifiers",
+      "rationale": "Owned identifiers"
+    },
+    {
+      "id": "random-signature",
+      "interface": "validate-uuid",
+      "optional": false,
+      "scope": "Identifier validation",
+      "rationale": "Identifier validation"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Owned settings",
+      "rationale": "Owned settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Effective settings",
+      "rationale": "Effective settings"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe error projection",
+      "rationale": "Safe error projection"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Snapshot, import and lookup commitments",
+      "rationale": "Snapshot, import and lookup commitments"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "authenticated-encryption",
+      "optional": false,
+      "scope": "Restricted values",
+      "rationale": "Restricted values"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Independent accountability",
+      "rationale": "Independent accountability"
+    },
+    {
+      "id": "identity",
+      "interface": "governance-facts",
+      "optional": true,
+      "scope": "Group and tenant account links",
+      "rationale": "Group and tenant account links",
+      "absenceMode": "Group and tenant links unavailable."
+    },
+    {
+      "id": "identity",
+      "interface": "directory-query",
+      "optional": false,
+      "scope": "Group and tenant facts and register names",
+      "rationale": "Group and tenant facts and register names"
+    },
+    {
+      "id": "authentication",
+      "interface": "service-authentication",
+      "optional": true,
+      "scope": "Remote consumers and unattended work",
+      "rationale": "Remote consumers and unattended work",
+      "absenceMode": "No remote service calls or unattended work."
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Optional presentation",
+      "absenceMode": "Headless use; no Party screens or components."
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "Optional presentation",
+      "rationale": "Optional presentation",
+      "absenceMode": "Headless use; no Party screens or components."
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": true,
+      "scope": "Diagnostics",
+      "rationale": "Diagnostics",
+      "absenceMode": "Host diagnostic sink; outcomes unchanged."
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": true,
+      "scope": "Applicable protected disclosure",
+      "rationale": "Applicable protected disclosure",
+      "absenceMode": "Hold disclosure where a required constraint is unknown."
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": true,
+      "scope": "Applicable rights and retention",
+      "rationale": "Applicable rights and retention",
+      "absenceMode": "Hold disposal where required instructions are unknown."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal qualification",
+      "rationale": "Applicable legal qualification",
+      "absenceMode": "Hold affected action where a mandatory rule is unknown."
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Applicable preservation",
+      "rationale": "Applicable preservation",
+      "absenceMode": "Hold disposal where a required instruction is unknown."
+    },
+    {
+      "id": "verification",
+      "interface": "qualified-finding",
+      "optional": true,
+      "scope": "Verified qualification",
+      "rationale": "Verified qualification",
+      "absenceMode": "No finding-based verification; review remains."
+    },
+    {
+      "id": "integrations",
+      "interface": "connection-management",
+      "optional": true,
+      "scope": "Registry lookup and refresh",
+      "rationale": "Registry lookup and refresh",
+      "absenceMode": "Registry features unavailable."
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Registry lookup and refresh",
+      "rationale": "Registry lookup and refresh",
+      "absenceMode": "Registry features unavailable."
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Link invitations and notices",
+      "rationale": "Link invitations and notices",
+      "absenceMode": "No notices; review queues remain."
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Governed procedure",
+      "rationale": "Governed procedure",
+      "absenceMode": "Confirmed absence of a requirement permits direct action; otherwise hold."
+    },
+    {
+      "id": "workflow",
+      "interface": "procedure-requirement-evidence",
+      "optional": true,
+      "scope": "Governed procedure",
+      "rationale": "Governed procedure",
+      "absenceMode": "A required procedure cannot be bypassed."
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": true,
+      "scope": "Event relay",
+      "rationale": "Event relay",
+      "absenceMode": "Outbox retained; consumers use the change feed."
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": true,
+      "scope": "Due work",
+      "rationale": "Due work",
+      "absenceMode": "Expiry remains correct on read; operator runs due work."
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": true,
+      "scope": "Due work",
+      "rationale": "Due work",
+      "absenceMode": "Operator runs due work."
+    }
+  ],
+  "relationships": [
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Account, group and tenant link references and lifecycle facts."
+    },
+    {
+      "target": "profile",
+      "type": "information-exchange",
+      "rationale": "Profile remains authoritative for linked account holders."
+    },
+    {
+      "target": "verification",
+      "type": "information-exchange",
+      "rationale": "Qualified findings in; party facts supplied as data."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Qualified constraints and hold instructions."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Rights, disclosure and retention coordination."
+    },
+    {
+      "target": "order",
+      "type": "information-exchange",
+      "rationale": "Consumes references, snapshots and representation evidence."
+    },
+    {
+      "target": "billing",
+      "type": "information-exchange",
+      "rationale": "Consumes references and representation evidence."
+    },
+    {
+      "target": "invoice",
+      "type": "information-exchange",
+      "rationale": "Consumes references and freezes snapshots."
+    },
+    {
+      "target": "accounting",
+      "type": "information-exchange",
+      "rationale": "Consumes qualified counterparty references."
+    },
+    {
+      "target": "employment",
+      "type": "information-exchange",
+      "rationale": "Consumes worker and employer references and representation."
+    },
+    {
+      "target": "subscription",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "membership",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "checkout",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "marketplace",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "logistics",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "payment-gateway",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "recruitment",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "payroll",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "quality",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "asset",
+      "type": "information-exchange",
+      "rationale": "Consumes party references; owns its own roles and facts."
+    },
+    {
+      "target": "organisation-console",
+      "type": "information-exchange",
+      "rationale": "Consumes representation and real-world entity evidence."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Contributes help resources."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Optional discovery projection."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Optional report source."
+    },
+    {
+      "target": "message-queue",
+      "type": "event-publication",
+      "interface": "party-events",
+      "rationale": "Committed party facts."
+    }
+  ],
+  "governingDecisions": [
+    "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0004",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0007",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
+    "ADR-0012",
+    "ADR-0013",
+    "ADR-0016",
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0020",
+    "ADR-0021",
+    "ADR-0022"
+  ],
+  "unresolvedRelationships": [],
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ],
+  "presentation": "optional"
+}
